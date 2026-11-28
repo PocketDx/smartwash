@@ -51,6 +51,10 @@ INSTALLED_APPS = [
     "ordenes",
     "fidelizacion",
     "pagos",
+    "turnos",
+    "satisfaccion",
+    "indicadores",
+    "notificaciones",
     # drf
     "drf_spectacular",
 ]
@@ -106,7 +110,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
+        # Sesion de Django que ademas exige turno vigente a los operarios (turnos.authentication).
+        "turnos.authentication.SesionConTurno",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
@@ -116,6 +121,11 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "recuperar-password": "5/hour",
         "recuperar-password-cuenta": "3/hour",
+        "consulta-documento": "20/hour",
+        "consulta-documento-cuenta": "10/hour",
+        "pqrs": "10/hour",
+        "calificar-orden": "20/hour",
+        "calificar-orden-codigo": "5/hour",
     },
 }
 
@@ -139,6 +149,10 @@ STORAGES = {
     },
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Cada prenda con novedad o dano en la entrega lleva una foto de hasta 500 KB
+# (unos 680 KB en base64); con los 2,5 MB por defecto no cabian mas de tres.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 PASSWORD_RESET_TIMEOUT = 60 * 60
 # Base de los enlaces que Django envia por correo (apuntan a paginas de Next.js).
